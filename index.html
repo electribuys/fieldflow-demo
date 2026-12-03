@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FieldFlow | Field Operations Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #020308;
+  --bg-panel: #060c14;
+  --bg-card: #0a1220;
+  --green: #00FF88;
+  --cyan: #00D4FF;
+  --gold: #FFD700;
+  --red: #FF4455;
+  --amber: #FFAA00;
+  --muted: #5a6a82;
+  --border: rgba(0,255,136,0.1);
+}
+body {
+  font-family: 'IBM Plex Mono', monospace;
+  background: var(--bg);
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  font-size: 13px;
+}
+.sidebar {
+  width: 200px;
+  min-height: 100vh;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.sidebar-logo {
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--border);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--green);
+}
+.sidebar-logo span { display: block; font-size: 0.52rem; color: var(--muted); letter-spacing: 3px; margin-top: 3px; font-family: 'IBM Plex Mono', monospace; }
+.nav-section { padding: 10px 0; }
+.nav-label { padding: 7px 16px; font-size: 0.52rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+.nav-item {
+  padding: 9px 16px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.73rem;
+  letter-spacing: 0.5px;
+  transition: all 0.2s;
+  border-left: 2px solid transparent;
+}
+.nav-item:hover { color: #fff; background: rgba(0,255,136,0.04); }
+.nav-item.active { color: var(--green); background: rgba(0,255,136,0.07); border-left-color: var(--green); }
+.nav-item svg { width: 14px; height: 14px; flex-shrink: 0; stroke-linecap: round; stroke-linejoin: round; }
+.sidebar-footer { margin-top: auto; padding: 14px 16px; border-top: 1px solid var(--border); }
+.user-badge { display: flex; align-items: center; gap: 10px; }
+.user-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--green), #009944); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #000; flex-shrink: 0; }
+.user-name { font-size: 0.68rem; color: #fff; }
+.user-role { font-size: 0.58rem; color: var(--muted); }
+/* Main */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.topbar {
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-panel);
+}
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.topbar-title { font-family: 'Barlow Condensed', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; }
+.topbar-sub { font-size: 0.62rem; color: var(--muted); }
+.topbar-actions { display: flex; gap: 8px; }
+.btn-sm {
+  padding: 6px 14px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 1px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid rgba(0,255,136,0.3);
+  color: var(--muted);
+  background: transparent;
+  text-transform: uppercase;
+}
+.btn-sm.primary { background: var(--green); color: #000; font-weight: 700; border-color: var(--green); }
+.live-badge { display: flex; align-items: center; gap: 6px; font-size: 0.6rem; color: var(--green); padding: 4px 10px; border: 1px solid rgba(0,255,136,0.25); border-radius: 20px; background: rgba(0,255,136,0.06); }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse-green 1.8s ease-in-out infinite; }
+@keyframes pulse-green { 0%,100%{opacity:1;box-shadow:0 0 6px rgba(0,255,136,0.8)} 50%{opacity:0.5;box-shadow:0 0 2px rgba(0,255,136,0.3)} }
+/* Content */
+.content { padding: 20px 24px; overflow-y: auto; flex: 1; }
+/* KPI row */
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.kpi-card.green::after { background: var(--green); }
+.kpi-card.cyan::after { background: var(--cyan); }
+.kpi-card.amber::after { background: var(--amber); }
+.kpi-card.red::after { background: var(--red); }
+.kpi-label { font-size: 0.58rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.kpi-value { font-family: 'Barlow Condensed', sans-serif; font-size: 1.6rem; font-weight: 700; line-height: 1; }
+.kpi-card.green .kpi-value { color: var(--green); }
+.kpi-card.cyan .kpi-value { color: var(--cyan); }
+.kpi-card.amber .kpi-value { color: var(--amber); }
+.kpi-card.red .kpi-value { color: var(--red); }
+.kpi-sub { font-size: 0.58rem; color: var(--muted); margin-top: 5px; }
+/* Panel */
+.panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px; }
+.panel-header {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-title { font-family: 'Barlow Condensed', sans-serif; font-size: 0.7rem; font-weight: 600; letter-spacing: 1px; }
+.panel-count { font-size: 0.58rem; padding: 2px 9px; border-radius: 20px; background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.18); color: var(--green); }
+table { width: 100%; border-collapse: collapse; }
+th { padding: 9px 18px; font-size: 0.56rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-weight: 400; text-align: left; border-bottom: 1px solid rgba(0,255,136,0.06); }
+td { padding: 11px 18px; font-size: 0.7rem; border-bottom: 1px solid rgba(0,255,136,0.04); color: rgba(255,255,255,0.82); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(0,255,136,0.02); }
+.job-id { color: var(--green); font-weight: 700; font-family: 'Barlow Condensed', sans-serif; font-size: 0.62rem; }
+.status-badge { display: inline-block; padding: 2px 9px; border-radius: 4px; font-size: 0.56rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.s-active { background: rgba(0,255,136,0.1); color: var(--green); border: 1px solid rgba(0,255,136,0.22); }
+.s-pending { background: rgba(255,170,0,0.1); color: var(--amber); border: 1px solid rgba(255,170,0,0.22); }
+.s-complete { background: rgba(90,106,130,0.12); color: var(--muted); border: 1px solid rgba(90,106,130,0.22); }
+.s-hold { background: rgba(255,68,85,0.1); color: var(--red); border: 1px solid rgba(255,68,85,0.22); }
+.pri { display: inline-flex; align-items: center; gap: 5px; }
+.pri-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.p-hi { background: var(--red); box-shadow: 0 0 5px rgba(255,68,85,0.7); }
+.p-md { background: var(--amber); }
+.p-lo { background: var(--muted); }
+/* Bottom grid */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.activity-list { padding: 4px 0; }
+.activity-item { display: flex; gap: 12px; padding: 10px 18px; border-bottom: 1px solid rgba(0,255,136,0.04); align-items: flex-start; }
+.activity-item:last-child { border-bottom: none; }
+.act-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.ad-green { background: var(--green); box-shadow: 0 0 7px rgba(0,255,136,0.6); }
+.ad-cyan { background: var(--cyan); box-shadow: 0 0 7px rgba(0,212,255,0.5); }
+.ad-amber { background: var(--amber); box-shadow: 0 0 7px rgba(255,170,0,0.5); }
+.act-text { font-size: 0.68rem; color: rgba(255,255,255,0.8); line-height: 1.5; }
+.act-time { font-size: 0.58rem; color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-logo">
+    FIELDFLOW
+    <span>OPERATIONS PLATFORM</span>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Operations</div>
+    <div class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Job Board
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0112 0v2"/></svg>
+      Crew
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Sites
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Documents
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Reporting</div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Reports
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Compliance
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-badge">
+      <div class="user-avatar">DC</div>
+      <div>
+        <div class="user-name">D. Chislett</div>
+        <div class="user-role">Field Admin</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-title">JOB BOARD</div>
+        <div class="topbar-sub">Week 10 · March 2026</div>
+      </div>
+      <div class="live-badge"><div class="live-dot"></div>Live</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-sm">Export CSV</button>
+      <button class="btn-sm primary">+ New Job</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="kpi-row">
+      <div class="kpi-card green">
+        <div class="kpi-label">Active Jobs</div>
+        <div class="kpi-value">14</div>
+        <div class="kpi-sub">↑ 3 from last week</div>
+      </div>
+      <div class="kpi-card cyan">
+        <div class="kpi-label">Crews On-Site</div>
+        <div class="kpi-value">6</div>
+        <div class="kpi-sub">24 field personnel</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Pending Approval</div>
+        <div class="kpi-value">3</div>
+        <div class="kpi-sub">Requires action</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">On Hold</div>
+        <div class="kpi-value">2</div>
+        <div class="kpi-sub">Permit delay</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">ACTIVE DISPATCHES</div>
+        <div class="panel-count">14 Jobs</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Job ID</th>
+            <th>Site / Well</th>
+            <th>Operator</th>
+            <th>Crew Lead</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Last Update</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="job-id">JB-2024</span></td>
+            <td>Permian Basin #7A</td>
+            <td>Redline Energy</td>
+            <td>R. Torres</td>
+            <td><span class="pri"><span class="pri-dot p-hi"></span>High</span></td>
+            <td><span class="status-badge s-active">Active</span></td>
+            <td style="color:var(--muted)">2h ago</td>
+          </tr>
+          <tr>
+            <td><span class="job-id">JB-2023</span></td>
+            <td>Eagle Ford #12</td>
+            <td>Bluestem Petroleum</td>
+            <td>M. Alvarez</td>
+            <td><span class="pri"><span class="pri-dot p-hi"></span>High</span></td>
+            <td><span class="status-badge s-active">Active</span></td>
+            <td style="color:var(--muted)">4h ago</td>
+          </tr>
+          <tr>
+            <td><span class="job-id">JB-2021</span></td>
+            <td>Bakken #3C</td>
+            <td>Granite Basin Oil</td>
+            <td>J. Nguyen</td>
+            <td><span class="pri"><span class="pri-dot p-md"></span>Med</span></td>
+            <td><span class="status-badge s-pending">Pending</span></td>
+            <td style="color:var(--muted)">1d ago</td>
+          </tr>
+          <tr>
+            <td><span class="job-id">JB-2019</span></td>
+            <td>Haynesville #8</td>
+            <td>Cobalt Ridge Energy</td>
+            <td>S. Williams</td>
+            <td><span class="pri"><span class="pri-dot p-md"></span>Med</span></td>
+            <td><span class="status-badge s-hold">On Hold</span></td>
+            <td style="color:var(--muted)">2d ago</td>
+          </tr>
+          <tr>
+            <td><span class="job-id">JB-2017</span></td>
+            <td>DJ Basin #5</td>
+            <td>Mesa Verde Petroleum</td>
+            <td>L. Carter</td>
+            <td><span class="pri"><span class="pri-dot p-lo"></span>Low</span></td>
+            <td><span class="status-badge s-complete">Complete</span></td>
+            <td style="color:var(--muted)">3d ago</td>
+          </tr>
+          <tr>
+            <td><span class="job-id">JB-2016</span></td>
+            <td>Marcellus #22</td>
+            <td>Ridgeback Resources</td>
+            <td>A. Reyes</td>
+            <td><span class="pri"><span class="pri-dot p-lo"></span>Low</span></td>
+            <td><span class="status-badge s-active">Active</span></td>
+            <td style="color:var(--muted)">5h ago</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">RECENT ACTIVITY</div></div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="act-dot ad-green"></div>
+            <div>
+              <div class="act-text">JB-2024: Crew arrived on-site. GPS check-in confirmed.</div>
+              <div class="act-time">14 min ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="act-dot ad-cyan"></div>
+            <div>
+              <div class="act-text">JB-2023: Work order signed by operator rep.</div>
+              <div class="act-time">52 min ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="act-dot ad-cyan"></div>
+            <div>
+              <div class="act-text">JB-2021: Permit submitted to county. Awaiting approval.</div>
+              <div class="act-time">1h 22m ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="act-dot ad-amber"></div>
+            <div>
+              <div class="act-text">JB-2019: Job placed on hold, permit delay (county backlog).</div>
+              <div class="act-time">2h 10m ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="act-dot ad-green"></div>
+            <div>
+              <div class="act-text">JB-2017: Work order signed and closed. Invoice queued.</div>
+              <div class="act-time">3h 44m ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">CREW STATUS</div>
+          <div class="panel-count">6 Active</div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Lead</th><th>Team</th><th>Site</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>R. Torres</td><td>4 pax</td><td>Permian #7A</td>
+              <td><span class="status-badge s-active">On-Site</span></td>
+            </tr>
+            <tr>
+              <td>M. Alvarez</td><td>5 pax</td><td>Eagle Ford #12</td>
+              <td><span class="status-badge s-active">On-Site</span></td>
+            </tr>
+            <tr>
+              <td>J. Nguyen</td><td>3 pax</td><td>Bakken #3C</td>
+              <td><span class="status-badge s-pending">Transit</span></td>
+            </tr>
+            <tr>
+              <td>A. Reyes</td><td>4 pax</td><td>Marcellus #22</td>
+              <td><span class="status-badge s-active">On-Site</span></td>
+            </tr>
+            <tr>
+              <td>L. Carter</td><td>4 pax</td><td>-</td>
+              <td><span class="status-badge s-complete">Available</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
